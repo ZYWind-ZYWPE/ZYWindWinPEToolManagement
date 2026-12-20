@@ -1,0 +1,45 @@
+[package]
+name = "zytoolbox"
+version = "2.0.0"
+edition = "2021"
+description = "竹影清风PE工具合集 - FirTeam"
+build = "build.rs"
+
+[[bin]]
+name = "ZYWToolBox"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 2
+codegen-units = 1
+strip = true
+incremental = false
+
+[dependencies]
+# GUI 框架：只启用 tiny-skia 软件渲染（WinPE 无 GPU 驱动也能跑），不启用 wgpu
+iced = { version = "0.13", default-features = false, features = [
+    "tiny-skia",
+    "tokio",
+    "image-without-codecs",
+    "advanced",
+    "lazy",
+] }
+
+# 仅用于：原始图标提取（PrivateExtractIconsW / GDI）、ShellExecuteW、CreateProcessW、DPI
+# 注意：WinHTTP（Bing 壁纸）改为运行期 LoadLibraryW 动态加载，不做加载期导入
+# —— 精简 PE 没有 winhttp.dll 时工具箱仍能正常启动（见 main.rs winhttp_api）
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",               # SECURITY_ATTRIBUTES —— CreateProcessW 的参数类型
+    "Win32_Storage_FileSystem",
+    "Win32_System_Environment",     # ExpandEnvironmentStringsW —— .lnk IconLocation 里的 %env% 展开
+    "Win32_System_LibraryLoader",
+    "Win32_System_Threading",       # CreateProcessW / STARTUPINFOW / CREATE_NO_WINDOW
+    "Win32_UI_Input_KeyboardAndMouse", # ReleaseCapture
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+# JPEG 解码（Bing 壁纸是 jpg）—— 0.24 已在依赖树里（iced_image 依赖），不引入新的传递依赖
+image = { version = "0.24", default-features = false, features = ["jpeg"] }

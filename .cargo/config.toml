@@ -1,0 +1,9 @@
+# WinPE 部署：静态链接 CRT，保证在没有 VC 运行库的 PE 里也能跑
+# （曾试过 /DELAYLOAD:dwmapi.dll + delayimp 失败钩子，实测写
+#   __pfnDliNotifyHook2 引发 0xC0000005 崩溃，已放弃；dwmapi.dll
+#   在 Win10/11 PE 里普遍自带，保持加载期导入即可）
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.i686-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
